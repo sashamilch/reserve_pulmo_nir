@@ -1,0 +1,108 @@
+import base64
+import binascii
+import io
+import logging
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Literal
+
+import torch
+from fastapi import FastAPI, HTTPException, Request
+from PIL import Image, UnidentifiedImageError
+from pydantic import BaseModel, ConfigDict, Field
+
+from pneumonia.model import load_artifact, prepare_image
+
+log = logging.getLogger("uvicorn.error")
+MAX_BYTES = 8 * 1024 * 1024
+MAX_PIXELS = 20_000_000
+
+
+class ImageRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    image_base64: str = Field(
+        min_length=4,
+        max_length=4 * ((MAX_BYTES + 2) // 3),
+        description="Изображение JPEG или PNG в Base64, до 8 МиБ.",
+    )
+
+
+class Prediction(BaseModel):
+    label: Literal["NORMAL", "PNEUMONIA"]
+    score: float = Field(ge=0, le=1)
+    threshold: float = Field(ge=0, le=1)
+    architecture: str
+
+
+class Health(BaseModel):
+    status: Literal["ok"]
+    architecture: str
+
+
+def decode_image(encoded):
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+        if len(raw) > MAX_BYTES:
+            raise ValueError("Размер файла превышает 8 МиБ")
+        with Image.open(io.BytesIO(raw)) as image:
+            if image.format not in {"JPEG", "PNG"}:
+                raise ValueError("Поддерживаются JPEG и PNG")
+            if image.width * image.height > MAX_PIXELS:
+                raise ValueError("Размер изображения превышает 20 мегапикселей")
+            return image.convert("RGB")
+    except (
+        ValueError,
+        binascii.Error,
+        OSError,
+        UnidentifiedImageError,
+        Image.DecompressionBombError,
+    ) as error:
+        raise ValueError("Требуется читаемый JPEG или PNG до 8 МиБ и 20 мегапикселей") from error
+
+
+@asynccontextmanager
+async def lifespan(app):
+    model_path = Path(os.getenv("MODEL_PATH", "models/model.pt"))
+    try:
+        torch.set_num_threads(int(os.getenv("TORCH_NUM_THREADS", "2")))
+        app.state.model, app.state.transform, app.state.artifact = load_artifact(model_path)
+    except Exception:
+        log.exception("Ошибка загрузки модели")
+        raise
+    log.info("Модель загружена: %s", app.state.artifact["architecture"])
+    yield
+
+
+app = FastAPI(title="Классификация детских рентгенограмм", version="1.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def log_request(request: Request, call_next):
+    response = await call_next(request)
+    log.info("%s %s -> %s", request.method, request.url.path, response.status_code)
+    return response
+
+
+@app.get("/health", response_model=Health)
+def health(request: Request):
+    return Health(status="ok", architecture=request.app.state.artifact["architecture"])
+
+
+@app.post("/predict", response_model=Prediction)
+def predict(payload: ImageRequest, request: Request):
+    state = request.app.state
+    try:
+        image = decode_image(payload.image_base64)
+    except ValueError as error:
+        log.warning("Отклонено некорректное изображение")
+        raise HTTPException(422, str(error)) from error
+    with torch.inference_mode():
+        inputs = prepare_image(image, state.transform).unsqueeze(0)
+        score = torch.sigmoid(state.model(inputs)).item()
+    threshold = state.artifact["threshold"]
+    label = "PNEUMONIA" if score >= threshold else "NORMAL"
+    log.info("Предсказание выполнено: %s", label)
+    return Prediction(
+        label=label, score=score, threshold=threshold, architecture=state.artifact["architecture"]
+    )

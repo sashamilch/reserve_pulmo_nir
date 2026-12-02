@@ -25,8 +25,13 @@ class RadiographModel(nn.Module):
 
 def image_transform(model, size):
     cfg = resolve_model_data_config(model.encoder)
-    return Compose([Resize((size, size), interpolation=InterpolationMode.BILINEAR),
-                    ToTensor(), Normalize(cfg["mean"], cfg["std"])])
+    return Compose(
+        [
+            Resize((size, size), interpolation=InterpolationMode.BILINEAR),
+            ToTensor(),
+            Normalize(cfg["mean"], cfg["std"]),
+        ]
+    )
 
 
 def prepare_image(image: Image.Image, transform):

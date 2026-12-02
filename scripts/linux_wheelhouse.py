@@ -16,9 +16,10 @@ def linux_score(item):
         return 0
     if platform != "any" and not ("x86_64" in platform and "linux" in platform):
         return 0
-    if python.startswith("cp") and python != "cp312":
-        if abi != "abi3" or not python[2:].isdigit() or int(python[2:]) > 312:
-            return 0
+    if python.startswith("cp") and python != "cp312" and (
+        abi != "abi3" or not python[2:].isdigit() or int(python[2:]) > 312
+    ):
+        return 0
     return 2 if "manylinux" in platform else 1
 
 
@@ -27,8 +28,20 @@ def fetch(item, folder):
     path = folder / unquote(urlsplit(url).path.rsplit("/", 1)[-1])
     partial = path.with_suffix(path.suffix + ".part")
     if not path.exists():
-        subprocess.run(["curl", "-fLsS", "--retry", "4", "--connect-timeout", "20",
-                        "--output", str(partial), url], check=True)
+        subprocess.run(
+            [
+                "curl",
+                "-fLsS",
+                "--retry",
+                "4",
+                "--connect-timeout",
+                "20",
+                "--output",
+                str(partial),
+                url,
+            ],
+            check=True,
+        )
         candidate = partial
     else:
         candidate = path

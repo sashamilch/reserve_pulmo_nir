@@ -50,9 +50,19 @@ def inspect_archive(archive: Path, destination: Path) -> None:
             if group:
                 group_splits[group].add(split)
             pixel_splits[pixel_hash].add(split)
-            rows.append(dict(path=item.filename, source_split=split, label=label,
-                             filename_group=group, width=width, height=height, mode=mode,
-                             sha256=hashlib.sha256(payload).hexdigest(), gray_sha256=pixel_hash))
+            rows.append(
+                {
+                    "path": item.filename,
+                    "source_split": split,
+                    "label": label,
+                    "filename_group": group,
+                    "width": width,
+                    "height": height,
+                    "mode": mode,
+                    "sha256": hashlib.sha256(payload).hexdigest(),
+                    "gray_sha256": pixel_hash,
+                }
+            )
     if not rows:
         raise ValueError("В архиве отсутствуют изображения")
     with (destination / "source_manifest.csv").open("w", newline="", encoding="utf-8") as file:
@@ -64,7 +74,9 @@ def inspect_archive(archive: Path, destination: Path) -> None:
     report = {
         "archive_sha256": archive_hash,
         "images": len(rows),
-        "split_counts": dict(sorted(Counter(f"{r['source_split']}/{r['label']}" for r in rows).items())),
+        "split_counts": dict(
+            sorted(Counter(f"{r['source_split']}/{r['label']}" for r in rows).items())
+        ),
         "unrecognized_filename_groups": sum(not r["filename_group"] for r in rows),
         "within_or_across_split_duplicate_images": len(rows) - len(pixel_splits),
         "cross_split_pixel_hashes": sorted(k for k, v in pixel_splits.items() if len(v) > 1),
@@ -74,7 +86,9 @@ def inspect_archive(archive: Path, destination: Path) -> None:
     (destination / "source_audit.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    print(json.dumps({k: len(v) if isinstance(v, list) else v for k, v in report.items()}, indent=2))
+    print(
+        json.dumps({k: len(v) if isinstance(v, list) else v for k, v in report.items()}, indent=2)
+    )
 
 
 if __name__ == "__main__":

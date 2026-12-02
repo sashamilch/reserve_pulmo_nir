@@ -26,9 +26,13 @@ def prepare(archive, manifest, output, seed):
     test = [r for r in rows if r["source_split"] == "test"]
     protected_groups = {r["filename_group"] for r in test}
     protected_hashes = {r["gray_sha256"] for r in test}
-    development = [r for r in rows if r["source_split"] != "test"
-                   and r["filename_group"] not in protected_groups
-                   and r["gray_sha256"] not in protected_hashes]
+    development = [
+        r
+        for r in rows
+        if r["source_split"] != "test"
+        and r["filename_group"] not in protected_groups
+        and r["gray_sha256"] not in protected_hashes
+    ]
     seen = set()
     usable = []
     labels = {}
@@ -48,7 +52,7 @@ def prepare(archive, manifest, output, seed):
         for row in usable:
             if row["split"] == "train" and row["label"] == label:
                 grouped[row["filename_group"]].append(row)
-        groups = list(sorted(grouped))
+        groups = sorted(grouped)
         rng.shuffle(groups)
         target = round(sum(map(len, grouped.values())) * 0.2)
         assigned = 0
@@ -61,8 +65,11 @@ def prepare(archive, manifest, output, seed):
     sizes = Counter(r["filename_group"] for r in usable if r["split"] == "test")
     manual = []
     for label in ("NORMAL", "PNEUMONIA"):
-        candidates = [r for r in usable if r["split"] == "test" and r["label"] == label
-                      and sizes[r["filename_group"]] == 1]
+        candidates = [
+            r
+            for r in usable
+            if r["split"] == "test" and r["label"] == label and sizes[r["filename_group"]] == 1
+        ]
         manual.extend(rng.sample(candidates, 10))
     rng.shuffle(manual)
     for row in manual:
@@ -82,12 +89,16 @@ def prepare(archive, manifest, output, seed):
             payload = source.read(row["path"])
             (demo / name).write_bytes(payload)
             bundle.writestr(name, payload)
-            key.append(dict(file=name, label=row["label"], sha256=row["sha256"]))
+            key.append({"file": name, "label": row["label"], "sha256": row["sha256"]})
     save_csv(output / "manual_key.csv", key)
     save_csv(output / "splits.csv", usable)
-    summary = dict(seed=seed, source=len(rows), retained=len(usable),
-                   excluded=len(rows)-len(usable),
-                   counts=dict(sorted(Counter(f"{r['split']}/{r['label']}" for r in usable).items())))
+    summary = {
+        "seed": seed,
+        "source": len(rows),
+        "retained": len(usable),
+        "excluded": len(rows) - len(usable),
+        "counts": dict(sorted(Counter(f"{r['split']}/{r['label']}" for r in usable).items())),
+    }
     (output / "split_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
