@@ -22,6 +22,8 @@ curl -fsS http://localhost:8000/health
 
 Откройте интерфейс на http://localhost:8501 и выберите JPEG или PNG. Swagger UI доступен на http://localhost:8000/docs. Compose публикует порты на loopback. Внутри сети контейнеров интерфейс находит API по имени сервиса `api`. При необходимости перед запуском укажите `MODEL_DIR` с другим каталогом, содержащим `model.pt`. Для остановки выполните `docker compose down`.
 
+Если получен комплект `pediatric-pneumonia-submission.zip`, распакуйте его и перейдите в каталог с compose.yaml. Веса уже находятся в models. Выполните `(cd models && sha256sum -c SHA256SUMS)`, затем `docker compose up --build -d --wait`. Первый запуск на новой машине требует доступа к реестрам Docker и пакетов Python. Историю проекта можно восстановить командой `git clone project.bundle project-history`.
+
 ### Контракт API
 
 `GET /health` возвращает состояние готовности и архитектуру загруженной модели. `POST /predict` принимает JSON с полем `image_base64`. Допускаются JPEG и PNG размером до 8 МиБ и 20 мегапикселей. Структуру обоих ответов проверяет Pydantic. Ответ содержит `label`, `score`, `threshold` и `architecture`. Значение `score` служит оценкой класса PNEUMONIA. Порог получен на валидации. Некорректный запрос получает HTTP 422.
