@@ -88,7 +88,10 @@ def prepare(archive, manifest, output, seed):
             name = f"case_{i:02}.jpeg"
             payload = source.read(row["path"])
             (demo / name).write_bytes(payload)
-            bundle.writestr(name, payload)
+            member = zipfile.ZipInfo(name, source.getinfo(row["path"]).date_time)
+            member.create_system = 3
+            member.external_attr = 0o100644 << 16
+            bundle.writestr(member, payload)
             key.append({"file": name, "label": row["label"], "sha256": row["sha256"]})
     save_csv(output / "manual_key.csv", key)
     save_csv(output / "splits.csv", usable)
@@ -99,7 +102,9 @@ def prepare(archive, manifest, output, seed):
         "excluded": len(rows) - len(usable),
         "counts": dict(sorted(Counter(f"{r['split']}/{r['label']}" for r in usable).items())),
     }
-    (output / "split_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (output / "split_summary.json").write_text(
+        json.dumps(summary, indent=2), encoding="utf-8", newline="\n"
+    )
     print(json.dumps(summary, indent=2))
 
 

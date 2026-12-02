@@ -84,7 +84,7 @@ def inspect_archive(archive: Path, destination: Path) -> None:
         "skipped_archive_members": skipped,
     }
     (destination / "source_audit.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     print(
         json.dumps({k: len(v) if isinstance(v, list) else v for k, v in report.items()}, indent=2)
