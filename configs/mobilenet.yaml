@@ -1,0 +1,8 @@
+architecture: mobilenetv3_small_100.lamb_in1k
+size: 224
+batch_size: 8
+epochs: 5
+learning_rate: 0.001
+dropout: 0.3
+seed: 42
+threads: 4
