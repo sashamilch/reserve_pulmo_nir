@@ -1,0 +1,98 @@
+{
+  "config": {
+    "architecture": "deit_tiny_patch16_224.fb_in1k",
+    "size": 224,
+    "batch_size": 8,
+    "epochs": 5,
+    "learning_rate": 0.001,
+    "dropout": 0.3,
+    "seed": 42,
+    "threads": 4
+  },
+  "revision": "7d0244aa7b553eeff163c0e74015935bfaf185b5",
+  "split_sha256": "7f464481d0906d0a3c3a44f1b19b7c11e20bc7e000a8d77b10813288814eeb02",
+  "archive_sha256": "70bfe0fda05ed1ba2a9d1ab3599ef3a8f06eb4818449f8b1738fbb25e7a760c6",
+  "pretrained_sha256": "21d4764d94f6c3ffdb6da3581115a0a1ee2d505537d96883b540e54766407c9e",
+  "torch_version": "2.8.0+cpu",
+  "best_epoch": 5,
+  "threshold": 0.699062168598175,
+  "validation": {
+    "roc_auc": 0.991243813563931,
+    "accuracy": 0.9379600420609885,
+    "f1": 0.9547892720306513,
+    "sensitivity": 0.9148311306901615,
+    "specificity": 0.9962962962962963,
+    "tn": 269,
+    "fp": 1,
+    "fn": 58,
+    "tp": 623
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "roc_auc": 0.9843150051666938,
+      "accuracy": 0.9274447949526814,
+      "f1": 0.9478458049886621,
+      "sensitivity": 0.920704845814978,
+      "specificity": 0.9444444444444444,
+      "tn": 255,
+      "fp": 15,
+      "fn": 54,
+      "tp": 627,
+      "train_loss": 0.32895458669160177
+    },
+    {
+      "epoch": 2,
+      "roc_auc": 0.9881437972480557,
+      "accuracy": 0.9390115667718192,
+      "f1": 0.9566517189835575,
+      "sensitivity": 0.9397944199706314,
+      "specificity": 0.937037037037037,
+      "tn": 253,
+      "fp": 17,
+      "fn": 41,
+      "tp": 640,
+      "train_loss": 0.21436022479735758
+    },
+    {
+      "epoch": 3,
+      "roc_auc": 0.9897590689073803,
+      "accuracy": 0.935856992639327,
+      "f1": 0.9536826119969628,
+      "sensitivity": 0.922173274596182,
+      "specificity": 0.9703703703703703,
+      "tn": 262,
+      "fp": 8,
+      "fn": 53,
+      "tp": 628,
+      "train_loss": 0.192042763820648
+    },
+    {
+      "epoch": 4,
+      "roc_auc": 0.9902213520422037,
+      "accuracy": 0.9305993690851735,
+      "f1": 0.9494640122511485,
+      "sensitivity": 0.9104258443465492,
+      "specificity": 0.9814814814814815,
+      "tn": 265,
+      "fp": 5,
+      "fn": 61,
+      "tp": 620,
+      "train_loss": 0.1813711465617102
+    },
+    {
+      "epoch": 5,
+      "roc_auc": 0.991243813563931,
+      "accuracy": 0.9495268138801262,
+      "f1": 0.9642857142857143,
+      "sensitivity": 0.9515418502202643,
+      "specificity": 0.9444444444444444,
+      "tn": 255,
+      "fp": 15,
+      "fn": 33,
+      "tp": 648,
+      "train_loss": 0.17206657122034796
+    }
+  ],
+  "duration_seconds": 660.844
+}

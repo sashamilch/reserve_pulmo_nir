@@ -1,0 +1,17 @@
+{
+  "architecture": "tf_efficientnet_b2.in1k",
+  "model_sha256": "cd2266a62873e010777a927f1fd69ca6134847e11ceb43ce0321acc130dd2b41",
+  "threshold": 0.5709982514381409,
+  "test_size": 598,
+  "test": {
+    "roc_auc": 0.9518345595736765,
+    "accuracy": 0.8545150501672241,
+    "f1": 0.8945454545454545,
+    "sensitivity": 0.9787798408488063,
+    "specificity": 0.6425339366515838,
+    "tn": 142,
+    "fp": 79,
+    "fn": 8,
+    "tp": 369
+  }
+}
