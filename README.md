@@ -11,25 +11,27 @@ git clone https://github.com/thepaypal/pediatric-pneumonia-ml.git
 cd pediatric-pneumonia-ml
 mkdir -p models
 curl -fL --retry 3 -o models/model.pt \
-  https://github.com/thepaypal/pediatric-pneumonia-ml/releases/download/v1.0.0/model.pt
+  https://github.com/thepaypal/pediatric-pneumonia-ml/releases/download/v1.1.0/model.pt
+curl -fL -o models/input_gate.pt \
+  https://github.com/thepaypal/pediatric-pneumonia-ml/releases/download/v1.1.0/input_gate.pt
 curl -fL -o models/SHA256SUMS \
-  https://github.com/thepaypal/pediatric-pneumonia-ml/releases/download/v1.0.0/SHA256SUMS
+  https://github.com/thepaypal/pediatric-pneumonia-ml/releases/download/v1.1.0/SHA256SUMS
 (cd models && sha256sum -c SHA256SUMS)
 docker compose up --build -d
 docker compose ps
 curl -fsS http://localhost:8000/health
 ```
 
-Откройте интерфейс на http://localhost:8501 и выберите JPEG или PNG. Swagger UI доступен на http://localhost:8000/docs. Compose публикует порты на loopback. Внутри сети контейнеров интерфейс находит API по имени сервиса `api`. При необходимости перед запуском укажите `MODEL_DIR` с другим каталогом, содержащим `model.pt`. Для остановки выполните `docker compose down`.
+Откройте интерфейс на http://localhost:8501 и выберите JPEG или PNG. По данным исследования подтвердите детский возраст и фронтальную проекцию. Swagger UI доступен на http://localhost:8000/docs. Compose публикует порты на loopback. Внутри сети контейнеров интерфейс находит API по имени сервиса `api`. При необходимости перед запуском укажите `MODEL_DIR` с другим каталогом, содержащим `model.pt` и `input_gate.pt`. Для остановки выполните `docker compose down`.
 
 Если получен комплект `pediatric-pneumonia-submission.zip`, распакуйте его и перейдите в каталог с compose.yaml. Веса уже находятся в models. Выполните `(cd models && sha256sum -c SHA256SUMS)`, затем `docker compose up --build -d --wait`. Первый запуск на новой машине требует доступа к реестрам Docker и пакетов Python. Историю проекта можно восстановить командой `git clone project.bundle project-history`.
 
 ### Контракт API
 
-`GET /health` возвращает состояние готовности и архитектуру загруженной модели. `POST /predict` принимает JSON с полем `image_base64`. Допускаются JPEG и PNG размером до 8 МиБ и 20 мегапикселей. Структуру обоих ответов проверяет Pydantic. Ответ содержит `label`, `score`, `threshold` и `architecture`. Значение `score` служит оценкой класса PNEUMONIA. Порог получен на валидации. Некорректный запрос получает HTTP 422.
+`GET /health` возвращает состояние готовности и архитектуру загруженной модели. `POST /predict` принимает JSON с полями `image_base64` и `confirmed_pediatric_frontal` (логическое значение). Допускаются JPEG и PNG размером до 8 МиБ и 20 мегапикселей. Структуру обоих ответов проверяет Pydantic. Ответ содержит `label`, `score`, `threshold` и `architecture`. Значение `score` служит оценкой класса PNEUMONIA. Порог получен на валидации. Некорректный запрос получает HTTP 422.
 
 ```bash
-python3 -c 'import base64,json,sys; print(json.dumps({"image_base64":base64.b64encode(open(sys.argv[1],"rb").read()).decode()}))' \
+python3 -c 'import base64,json,sys; print(json.dumps({"confirmed_pediatric_frontal":True,"image_base64":base64.b64encode(open(sys.argv[1],"rb").read()).decode()}))' \
   dataset/data/manual/case_01.jpeg > /tmp/pneumonia-request.json
 curl -fsS -H 'Content-Type: application/json' --data-binary @/tmp/pneumonia-request.json \
   http://localhost:8000/predict
@@ -90,6 +92,36 @@ Bash-скрипт принимает путь к YAML, корень данных
 | deit_tiny_patch16_224.fb_in1k | 5 | 0.9912 | 11.0 |
 
 На итоговой выборке из 598 снимков модель tf_efficientnet_b2.in1k получила ROC-AUC 0.9518, чувствительность 0.9788 и специфичность 0.6425 при пороге 0.5710. Файлы в results содержат полные параметры, контрольные суммы и метрики. Файл experiments.zip в релизе содержит журналы TensorBoard и сохранённые тестовые предсказания.
+
+## Фильтр допустимых изображений
+
+До оценки пневмонии API проверяет формат файла, подтверждение возраста и проекции, затем признаки изображения. При отказе возвращается HTTP 422 с полем `detail`. Клиент показывает причину и предлагает выбрать другой снимок. Допускаются фронтальные рентгенограммы грудной клетки пациентов младше 18 лет. Основной классификатор обучался на более узкой возрастной группе исходного набора.
+
+Фильтр использует признаки фиксированной EfficientNetB2 для изображения в оттенках серого и логистическую регрессию. Нормализация обучена на тренировочной части. Порог 0.50714 выбран на валидации по наибольшему из четырёх 95-х процентилей оценок посторонних изображений. ROC-AUC фильтра на отложенных данных составляет 0.9916. При фиксированном пороге получены следующие числа.
+
+| Тестовая группа | Допущено | Всего |
+|---|---:|---:|
+| Детские фронтальные, исходный проект | 150 | 150 |
+| Детские фронтальные, NIH | 17 | 31 |
+| Взрослые фронтальные, NIH | 2 | 50 |
+| Боковые, Indiana | 0 | 46 |
+| Снимки опорно-двигательной системы, FracAtlas | 2 | 70 |
+| Фотографии Caltech-101 | 0 | 89 |
+
+Для исходного набора использованы существующие части и группы серий, для NIH - идентификатор пациента, для Indiana - исследования, для Caltech - категории, для FracAtlas - исходные файлы. Удалены точные повторы тензоров. Семь повреждённых файлов FracAtlas пропущены при декодировании. Двадцать изображений для защиты исключены из обучения и выбора порога. Различия источников и протоколов съёмки могут влиять на оценку. Для боковых снимков детей отдельной подтверждённой выборки нет. Ошибки на NIH показывают, почему сведения об исследовании необходимы для подтверждения возраста.
+
+Чтобы повторить обучение, подготовьте основной набор и сохраните опубликованный model.pt в "$ROOT/models". Исходные медицинские изображения остаются локально. Соблюдайте условия каждого источника. Архив FracAtlas берётся из версии Figshare, файл 65518038. CSV и результаты записываются в "$ROOT/gate".
+
+```bash
+mkdir -p "$ROOT/gate/sources"
+curl -fL --retry 3 https://ndownloader.figshare.com/files/65518038 -o "$ROOT/gate/sources/frac.zip"
+echo "fe9da2c7c285915ebee69dfdab8fd396  $ROOT/gate/sources/frac.zip" | md5sum -c -
+uv run --frozen --all-groups python -m scripts.fetch_gate_photos "$ROOT/gate/photos"
+uv run --frozen --all-groups python -m scripts.fetch_gate_views "$ROOT/gate/views"
+uv run --frozen --all-groups python -m scripts.train_input_gate "$ROOT"
+```
+
+Метрики по всем частям хранятся в results/input_gate.json. Скрипты получения проверяют версию источника. [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012), [Caltech-101](https://doi.org/10.22002/D1.20086), [NIH Chest X-ray](https://nihcc.app.box.com/v/ChestXray-NIHCC), [NLM Open-i](https://openi-vip.nlm.nih.gov/faq).
 
 ## DVC и проверки
 

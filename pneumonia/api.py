@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException, Request
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
 
+from pneumonia.input_gate import load_gate, passes_gate
 from pneumonia.model import load_artifact, prepare_image
 
 log = logging.getLogger("uvicorn.error")
@@ -21,6 +22,11 @@ MAX_PIXELS = 20_000_000
 
 class ImageRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    confirmed_pediatric_frontal: bool = Field(
+        default=False,
+        strict=True,
+        description="Из сведений об исследовании известно, что пациент младше 18 лет и проекция фронтальная.",
+    )
     image_base64: str = Field(
         min_length=4,
         max_length=4 * ((MAX_BYTES + 2) // 3),
@@ -67,6 +73,7 @@ async def lifespan(app):
     try:
         torch.set_num_threads(int(os.getenv("TORCH_NUM_THREADS", "2")))
         app.state.model, app.state.transform, app.state.artifact = load_artifact(model_path)
+        app.state.input_gate = load_gate(model_path)
     except Exception:
         log.exception("Ошибка загрузки модели")
         raise
@@ -74,7 +81,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Классификация детских рентгенограмм", version="1.0", lifespan=lifespan)
+app = FastAPI(title="Классификация детских рентгенограмм", version="1.1", lifespan=lifespan)
 
 
 @app.middleware("http")
@@ -97,7 +104,18 @@ def predict(payload: ImageRequest, request: Request):
     except ValueError as error:
         log.warning("Отклонено некорректное изображение")
         raise HTTPException(422, str(error)) from error
+    if not payload.confirmed_pediatric_frontal:
+        raise HTTPException(
+            422, "Подтвердите по сведениям об исследовании детский возраст и фронтальную проекцию."
+        )
     with torch.inference_mode():
+        gray = prepare_image(image.convert("L"), state.transform).unsqueeze(0)
+        if not passes_gate(state.model.encoder(gray), state.input_gate):
+            log.warning("Фильтр входа отклонил изображение")
+            raise HTTPException(
+                422,
+                "Не удалось подтвердить тип снимка. Загрузите другую фронтальную рентгенограмму грудной клетки ребёнка.",
+            )
         inputs = prepare_image(image, state.transform).unsqueeze(0)
         score = torch.sigmoid(state.model(inputs)).item()
     threshold = state.artifact["threshold"]

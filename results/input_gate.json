@@ -1,0 +1,93 @@
+{
+  "threshold": 0.5071442127227783,
+  "encoder_sha256": "cd2266a62873e010777a927f1fd69ca6134847e11ceb43ce0321acc130dd2b41",
+  "categories": {
+    "child": {
+      "train": {
+        "n": 600,
+        "accepted": 600
+      },
+      "val": {
+        "n": 140,
+        "accepted": 140
+      },
+      "test": {
+        "n": 150,
+        "accepted": 150
+      }
+    },
+    "limb": {
+      "train": {
+        "n": 253,
+        "accepted": 0
+      },
+      "val": {
+        "n": 69,
+        "accepted": 0
+      },
+      "test": {
+        "n": 70,
+        "accepted": 2
+      }
+    },
+    "photo": {
+      "train": {
+        "n": 286,
+        "accepted": 0
+      },
+      "val": {
+        "n": 75,
+        "accepted": 0
+      },
+      "test": {
+        "n": 89,
+        "accepted": 0
+      }
+    },
+    "adult": {
+      "train": {
+        "n": 203,
+        "accepted": 1
+      },
+      "val": {
+        "n": 47,
+        "accepted": 2
+      },
+      "test": {
+        "n": 50,
+        "accepted": 2
+      }
+    },
+    "nih_child": {
+      "train": {
+        "n": 63,
+        "accepted": 61
+      },
+      "val": {
+        "n": 26,
+        "accepted": 12
+      },
+      "test": {
+        "n": 31,
+        "accepted": 17
+      }
+    },
+    "lateral": {
+      "train": {
+        "n": 138,
+        "accepted": 0
+      },
+      "val": {
+        "n": 36,
+        "accepted": 0
+      },
+      "test": {
+        "n": 46,
+        "accepted": 0
+      }
+    }
+  },
+  "train_auc": 0.9999880021938845,
+  "val_auc": 0.9950108805265113,
+  "test_auc": 0.9916152096197595
+}
