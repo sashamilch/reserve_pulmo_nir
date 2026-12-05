@@ -85,6 +85,25 @@ Bash-скрипт принимает путь к YAML, корень данных
 
 ## Результаты экспериментов
 
+### Просмотр сохранённых запусков в MLflow
+
+Во время обучения PyTorch записывал события TensorBoard. Для просмотра тех же трёх завершённых запусков в MLflow 3.18.0 запустите сервер из отдельного каталога. SQLite и артефакты хранятся на этой машине. В первом терминале выполните команды ниже.
+
+```bash
+mkdir -p "$ROOT/tracking-example"
+cd "$ROOT/tracking-example"
+uvx --from mlflow==3.18.0 mlflow server --backend-store-uri sqlite:///tracking.db \
+  --artifacts-destination ./artifacts --host 127.0.0.1 --port 5000
+```
+
+Во втором терминале из корня репозитория импортируйте опубликованные JSON.
+
+```bash
+uv run --script scripts/import_mlflow.py --results results
+```
+
+Откройте http://127.0.0.1:5000, выберите **Model training**, затем эксперимент **Pediatric pneumonia - completed runs** и вкладку **Runs**. В каждой записи доступны конфигурация, Git SHA исходного опыта, ROC-AUC и потери по пяти эпохам, лучшая эпоха и исходный JSON. SHA-256 исходного результата защищает от дублирования при последовательном повторном импорте. Время регистрации соответствует импорту. Подготовка данных и обучение для этой демонстрации уже выполнены. [Руководство MLflow Tracking](https://mlflow.org/docs/latest/ml/tracking/quickstart/).
+
 | Архитектура | Лучшая эпоха | Валидационная ROC-AUC | Время, мин |
 |---|---:|---:|---:|
 | tf_efficientnet_b2.in1k | 5 | 0.9972 | 12.2 |
