@@ -31,6 +31,8 @@ const out = path.resolve(output); fs.mkdirSync(out, {recursive:true});
   await page.getByText("Карта CAM для класса PNEUMONIA",{exact:false}).waitFor();
   await page.getByText("Карта CAM для класса PNEUMONIA",{exact:false}).scrollIntoViewIfNeeded(); await shot("cam");
   await page.getByRole("button",{name:"Заполнить демонстрационную анкету"}).click();
+  await page.getByText("Оценка Рандомная",{exact:true}).waitFor();
+  await page.getByText(/Пол: Женский.*Возраст, лет: 5/).first().waitFor();
   await page.getByText("Не согласен с моделью",{exact:true}).click();
   await page.getByText("Укажите основание несогласия в комментарии.",{exact:true}).waitFor();
   const comment="Учебный пример: исходная метка NORMAL, модель выбрала PNEUMONIA. Требуется повторный просмотр.";

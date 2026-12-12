@@ -18,6 +18,17 @@ def case():
     )
 
 
+def test_demo_patient_is_fixed_for_separate_studies():
+    first, second = demo_patient(), demo_patient()
+    assert first["study"] != second["study"]
+    for patient in (first, second):
+        assert (patient["name"], patient["sex"], patient["age"]) == (
+            "Оценка Рандомная",
+            "Женский",
+            5,
+        )
+
+
 def test_archive_roundtrip(tmp_path, case):
     key = archive_review(tmp_path, *case, DISAGREE, "Уточнить <снимок>")
     with zipfile.ZipFile(io.BytesIO(download_packet(tmp_path, key))) as bundle:

@@ -207,7 +207,8 @@ if "patient" not in case:
     st.stop()
 patient = case["patient"]
 st.write(
-    f"**{patient['name']}** · Возраст, лет: {patient['age']} · Исследование: {patient['study']}"
+    f"**{patient['name']}** · Пол: {patient.get('sex', 'Не указан')} · "
+    f"Возраст, лет: {patient['age']} · Исследование: {patient['study']}"
 )
 choices = [AGREE, DISAGREE]
 decision = st.radio(

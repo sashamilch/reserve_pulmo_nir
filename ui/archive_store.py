@@ -4,7 +4,6 @@ import hashlib
 import html
 import io
 import json
-import random
 import sqlite3
 import tempfile
 import zipfile
@@ -20,8 +19,9 @@ ROUTE = "Вымышленное направление: доктор Л. А. П�
 
 def demo_patient():
     return {
-        "name": random.choice(["Илья Примеров", "Анна Образцова", "Нина Условная"]),
-        "age": random.randint(1, 5),
+        "name": "Оценка Рандомная",
+        "sex": "Женский",
+        "age": 5,
         "study": "DEMO-" + uuid4().hex[:8].upper(),
     }
 
@@ -30,6 +30,7 @@ def printable(record, image_name):
     fields = {
         "Исследование": record["patient"]["study"],
         "Демонстрационное имя": record["patient"]["name"],
+        "Демонстрационный пол": record["patient"].get("sex", "Не указан"),
         "Демонстрационный возраст, лет": record["patient"]["age"],
         "Класс модели": record["prediction"]["label"],
         "Оценка класса PNEUMONIA": f"{record['prediction']['score']:.6f}",
