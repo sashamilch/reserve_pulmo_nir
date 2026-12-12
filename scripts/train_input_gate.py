@@ -27,8 +27,10 @@ def partition(key):
     return "train" if b < 65 else "val" if b < 81 else "test"
 
 
-def main(root, categories):
+def main(root, categories, output=None):
     gate = root / "gate"
+    if output is not None:
+        output.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(42)
     torch.set_num_threads(3)
     model_path = root / "models/model.pt"
@@ -120,7 +122,7 @@ def main(root, categories):
             seen.add(sig)
     x = np.array(all_x)[take]
     rows = [all_rows[i] for i in take]
-    with (gate / "manifest.csv").open("w", newline="", encoding="utf8") as file:
+    with ((output or gate) / "manifest.csv").open("w", newline="", encoding="utf8") as file:
         w = csv.writer(file)
         w.writerow(["category", "source", "group", "split", "pixel_sha256"])
         w.writerows(rows)
@@ -144,7 +146,7 @@ def main(root, categories):
         for k in neg
     )
     threshold = float(np.nextafter(np.float32(threshold), np.float32(1)))
-    gate_file = root / "models/input_gate.pt"
+    gate_file = (output or root / "models") / "input_gate.pt"
     torch.save(
         {
             "weight": torch.from_numpy(coef),
@@ -164,15 +166,16 @@ def main(root, categories):
                 "n": int(by.sum()),
                 "accepted": int((scores[by] >= threshold).sum()),
             }
-    (gate / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf8")
+    ((output or gate) / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf8")
     print(json.dumps(metrics), flush=True)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("root", type=Path)
+    p.add_argument("--output", type=Path, help="Сохранить повторный опыт отдельно от рабочих весов")
     p.add_argument(
         "categories", nargs="*", default=["child", "limb", "photo", "adult", "nih_child", "lateral"]
     )
     args = p.parse_args()
-    main(args.root, args.categories)
+    main(args.root, args.categories, args.output)

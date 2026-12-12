@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException, Request
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
 
+from pneumonia.explain import explain
 from pneumonia.input_gate import load_gate, passes_gate
 from pneumonia.model import load_artifact, prepare_image
 
@@ -44,6 +45,11 @@ class Prediction(BaseModel):
 class Health(BaseModel):
     status: Literal["ok"]
     architecture: str
+
+
+class Explanation(Prediction):
+    overlay_png: str
+    grid: list[int]
 
 
 def decode_image(encoded):
@@ -99,6 +105,11 @@ def health(request: Request):
 @app.post("/predict", response_model=Prediction)
 def predict(payload: ImageRequest, request: Request):
     state = request.app.state
+    image = accepted_image(payload, state)
+    return classify(image, state)[0]
+
+
+def accepted_image(payload, state):
     try:
         image = decode_image(payload.image_base64)
     except ValueError as error:
@@ -116,6 +127,11 @@ def predict(payload: ImageRequest, request: Request):
                 422,
                 "Не удалось подтвердить тип снимка. Загрузите другую фронтальную рентгенограмму грудной клетки ребёнка.",
             )
+    return image
+
+
+def classify(image, state):
+    with torch.inference_mode():
         inputs = prepare_image(image, state.transform).unsqueeze(0)
         score = torch.sigmoid(state.model(inputs)).item()
     threshold = state.artifact["threshold"]
@@ -123,4 +139,18 @@ def predict(payload: ImageRequest, request: Request):
     log.info("Предсказание выполнено: %s", label)
     return Prediction(
         label=label, score=score, threshold=threshold, architecture=state.artifact["architecture"]
-    )
+    ), inputs
+
+
+@app.post("/explain", response_model=Explanation)
+def explain_prediction(payload: ImageRequest, request: Request):
+    state = request.app.state
+    image = accepted_image(payload, state)
+    pred, inputs = classify(image, state)
+    try:
+        if state.artifact["architecture"] != "tf_efficientnet_b2.in1k":
+            raise HTTPException(409, "Карта доступна только для исследованной EfficientNetB2.")
+        png, grid = explain(state.model, inputs, image, pred.label == "PNEUMONIA")
+    except RuntimeError as error:
+        raise HTTPException(503, "Расчёт карты временно недоступен.") from error
+    return Explanation(**pred.model_dump(), overlay_png=png, grid=grid)

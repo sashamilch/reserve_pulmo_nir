@@ -1,3 +1,4 @@
+name: pulmo-consilium
 services:
   api:
     build:
@@ -21,6 +22,9 @@ services:
       target: ui
     environment:
       API_URL: http://api:8000
+      ARCHIVE_DIR: /archive
+    volumes:
+      - ${ARCHIVE_DIR:-./archive}:/archive
     depends_on:
       api:
         condition: service_healthy

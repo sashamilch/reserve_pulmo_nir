@@ -5,3 +5,4 @@
 !pneumonia/*.py
 !ui/
 !ui/*.py
+!ui/*.png

@@ -1,0 +1,782 @@
+{
+  "n": 20,
+  "differing": [
+    "case_08.jpeg",
+    "case_13.jpeg",
+    "case_14.jpeg"
+  ],
+  "compression": {
+    "90": {
+      "changed_gate": 0,
+      "changed_class": 0,
+      "max_score_shift": 0.02985966205596924
+    },
+    "50": {
+      "changed_gate": 0,
+      "changed_class": 0,
+      "max_score_shift": 0.04464593529701233
+    }
+  },
+  "records": [
+    {
+      "file": "case_01.jpeg",
+      "truth": "PNEUMONIA",
+      "models": {
+        "efficientnet": {
+          "score": 0.9997389912605286,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.9969009160995483,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.9928730726242065,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9997389912605286
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9997223019599915
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.99981290102005
+        }
+      }
+    },
+    {
+      "file": "case_02.jpeg",
+      "truth": "NORMAL",
+      "models": {
+        "efficientnet": {
+          "score": 0.9169102311134338,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.745261549949646,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.7903315424919128,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9169102311134338
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9172490835189819
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.932658851146698
+        }
+      }
+    },
+    {
+      "file": "case_03.jpeg",
+      "truth": "PNEUMONIA",
+      "models": {
+        "efficientnet": {
+          "score": 0.9848014712333679,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.9864599704742432,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.9927332401275635,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9848014712333679
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9853649735450745
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9969514608383179
+        }
+      }
+    },
+    {
+      "file": "case_04.jpeg",
+      "truth": "PNEUMONIA",
+      "models": {
+        "efficientnet": {
+          "score": 0.9968365430831909,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.958023190498352,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.9949394464492798,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9968365430831909
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9970232844352722
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9970794916152954
+        }
+      }
+    },
+    {
+      "file": "case_05.jpeg",
+      "truth": "PNEUMONIA",
+      "models": {
+        "efficientnet": {
+          "score": 0.9998533725738525,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.9982749223709106,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.999514102935791,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9998533725738525
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9998514652252197
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9999309778213501
+        }
+      }
+    },
+    {
+      "file": "case_06.jpeg",
+      "truth": "PNEUMONIA",
+      "models": {
+        "efficientnet": {
+          "score": 0.9997499585151672,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.9975593090057373,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.9947040677070618,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9997499585151672
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9997343420982361
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9998797178268433
+        }
+      }
+    },
+    {
+      "file": "case_07.jpeg",
+      "truth": "NORMAL",
+      "models": {
+        "efficientnet": {
+          "score": 0.007008340209722519,
+          "class": "NORMAL",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.053778860718011856,
+          "class": "NORMAL",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.013248673640191555,
+          "class": "NORMAL",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.007008340209722519
+        },
+        "90": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.006988391280174255
+        },
+        "50": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.008792039938271046
+        }
+      }
+    },
+    {
+      "file": "case_08.jpeg",
+      "truth": "NORMAL",
+      "models": {
+        "efficientnet": {
+          "score": 0.17380863428115845,
+          "class": "NORMAL",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.30384451150894165,
+          "class": "NORMAL",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.8032514452934265,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.17380863428115845
+        },
+        "90": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.18069985508918762
+        },
+        "50": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.17540128529071808
+        }
+      }
+    },
+    {
+      "file": "case_09.jpeg",
+      "truth": "NORMAL",
+      "models": {
+        "efficientnet": {
+          "score": 0.24091513454914093,
+          "class": "NORMAL",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.0661945715546608,
+          "class": "NORMAL",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.5632146596908569,
+          "class": "NORMAL",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.24091513454914093
+        },
+        "90": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.25432702898979187
+        },
+        "50": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.2741989195346832
+        }
+      }
+    },
+    {
+      "file": "case_10.jpeg",
+      "truth": "PNEUMONIA",
+      "models": {
+        "efficientnet": {
+          "score": 0.9980155229568481,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.997750461101532,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.9900630116462708,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9980155229568481
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9978577494621277
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9985047578811646
+        }
+      }
+    },
+    {
+      "file": "case_11.jpeg",
+      "truth": "PNEUMONIA",
+      "models": {
+        "efficientnet": {
+          "score": 0.9973183274269104,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.9987898468971252,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.9962555170059204,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9973183274269104
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9974489808082581
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9982911944389343
+        }
+      }
+    },
+    {
+      "file": "case_12.jpeg",
+      "truth": "NORMAL",
+      "models": {
+        "efficientnet": {
+          "score": 0.22493472695350647,
+          "class": "NORMAL",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.21484829485416412,
+          "class": "NORMAL",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.22869440913200378,
+          "class": "NORMAL",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.22493472695350647
+        },
+        "90": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.229787677526474
+        },
+        "50": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.25529754161834717
+        }
+      }
+    },
+    {
+      "file": "case_13.jpeg",
+      "truth": "NORMAL",
+      "models": {
+        "efficientnet": {
+          "score": 0.7234840393066406,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.31898173689842224,
+          "class": "NORMAL",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.40114331245422363,
+          "class": "NORMAL",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.7234840393066406
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.722688615322113
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.7289127111434937
+        }
+      }
+    },
+    {
+      "file": "case_14.jpeg",
+      "truth": "NORMAL",
+      "models": {
+        "efficientnet": {
+          "score": 0.340271532535553,
+          "class": "NORMAL",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.4164043962955475,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.054555997252464294,
+          "class": "NORMAL",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.340271532535553
+        },
+        "90": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.31041187047958374
+        },
+        "50": {
+          "accepted": true,
+          "class": "NORMAL",
+          "score": 0.3849174678325653
+        }
+      }
+    },
+    {
+      "file": "case_15.jpeg",
+      "truth": "PNEUMONIA",
+      "models": {
+        "efficientnet": {
+          "score": 0.9970912933349609,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.9810644388198853,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.9621313810348511,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9970912933349609
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9971749782562256
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9975166320800781
+        }
+      }
+    },
+    {
+      "file": "case_16.jpeg",
+      "truth": "NORMAL",
+      "models": {
+        "efficientnet": {
+          "score": 0.9352172613143921,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.8633376359939575,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.9516643285751343,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9352172613143921
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9392484426498413
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9523912668228149
+        }
+      }
+    },
+    {
+      "file": "case_17.jpeg",
+      "truth": "NORMAL",
+      "models": {
+        "efficientnet": {
+          "score": 0.9237204194068909,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.9025313258171082,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.9866026639938354,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9237204194068909
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9277902245521545
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9491312503814697
+        }
+      }
+    },
+    {
+      "file": "case_18.jpeg",
+      "truth": "NORMAL",
+      "models": {
+        "efficientnet": {
+          "score": 0.8753238320350647,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.5248059630393982,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.8070041537284851,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.8753238320350647
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.8728591203689575
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.900801420211792
+        }
+      }
+    },
+    {
+      "file": "case_19.jpeg",
+      "truth": "PNEUMONIA",
+      "models": {
+        "efficientnet": {
+          "score": 0.9998342990875244,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.9992563128471375,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.9924587607383728,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9998342990875244
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9998248219490051
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9998483657836914
+        }
+      }
+    },
+    {
+      "file": "case_20.jpeg",
+      "truth": "PNEUMONIA",
+      "models": {
+        "efficientnet": {
+          "score": 0.9908953905105591,
+          "class": "PNEUMONIA",
+          "threshold": 0.5709982514381409
+        },
+        "mobilenet": {
+          "score": 0.9978779554367065,
+          "class": "PNEUMONIA",
+          "threshold": 0.39670008420944214
+        },
+        "deit": {
+          "score": 0.9919039607048035,
+          "class": "PNEUMONIA",
+          "threshold": 0.699062168598175
+        }
+      },
+      "jpeg": {
+        "original": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9908953905105591
+        },
+        "90": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9913101196289062
+        },
+        "50": {
+          "accepted": true,
+          "class": "PNEUMONIA",
+          "score": 0.9911739230155945
+        }
+      }
+    }
+  ]
+}

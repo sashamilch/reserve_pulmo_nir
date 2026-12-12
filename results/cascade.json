@@ -1,0 +1,14 @@
+{
+  "n": 598,
+  "counts": {
+    "NORMAL/NORMAL/accept": 139,
+    "NORMAL/NORMAL/reject": 3,
+    "NORMAL/PNEUMONIA/accept": 79,
+    "PNEUMONIA/PNEUMONIA/accept": 369,
+    "PNEUMONIA/NORMAL/accept": 8
+  },
+  "max_score_delta": 7.152557373046875e-07,
+  "threshold": 0.5709982514381409,
+  "weights_sha256": "cd2266a62873e010777a927f1fd69ca6134847e11ceb43ce0321acc130dd2b41",
+  "gate_sha256": "78341362f646f92b0d8d4cde3d14a3776fed1e1f823be89ce8bdf62c41b411aa"
+}

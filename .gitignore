@@ -12,4 +12,7 @@ evidence/
 *.part
 .vscode/settings.json
 private/
+archive/
+results-local/
+images.tar
 /dataset
