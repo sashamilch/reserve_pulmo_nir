@@ -4,6 +4,10 @@
 
 [Отчёт в PDF](docs/report.pdf) · [Модели и эксперименты](https://github.com/thepaypal/pediatric-pneumonia-ml/releases/tag/v2.0.0) · [Блокнот Colab](notebooks/colab_reproduction.ipynb) · [Все метрики](results/study/study.json) · [Версия 1.1](https://github.com/thepaypal/pediatric-pneumonia-ml/tree/v1.1.0)
 
+## Идея и проверка
+
+Отправной точкой стал доклад Юрия Горишнего о [TabPack](https://arxiv.org/abs/2607.05380) на [Yandex Research Reading Group в московском ШАДе](https://cs.hse.ru/big-data/yandexlab/announcements/1229565399.html) 15 декабря 2026 года. В работе проверяется перенос идеи ансамблирования на рентгенограммы после PCA. Для парного опыта с фиксированной шириной и глубиной использован [TabM](https://arxiv.org/abs/2410.24210). TabPack сам отбирает сети, поэтому рассмотрен отдельно.
+
 ## Что показал эксперимент
 
 На 598 снимках из 406 групп ансамбль TabM с Adam лучше ранжировал примеры, чем одиночный MLP с тем же входом. Эффект на F₂ зависел от признаков. В таблице приведены средние трёх инициализаций. Интервалы получены в 5 000 парных повторов по группам файлов. Настоящие идентификаторы пациентов недоступны.
@@ -16,6 +20,8 @@
 ![Разности метрик, вертикальная линия соответствует отсутствию эффекта](docs/figures/effects.png)
 
 Последняя строка рисунка показывает разность эффектов между B2 и PCA. В сравнении линейных голов замена B2 на EfficientNetV2-B2 и добавление полей не дали убедительного роста ROC-AUC. Muon применялся к двум скрытым матрицам, остальные параметры обновлял Adam. Устойчивого преимущества Muon не выявлено. [TabPack](results/study/tabpack.json) проверен отдельно на валидации с восемью кандидатами.
+
+После основной серии добавлена [логистическая регрессия](results/study/logistic.json) на тех же PCA-матрицах. На тесте ROC-AUC равна 0,9064, F₂ равна 0,9207. У TabM с Adam прирост ROC-AUC составил 0,0199 (95% ДИ от 0,0109 до 0,0299). Интервал разности F₂ от −0,00004 до 0,01355 включает ноль. Контроль не участвовал в выборе модели. Доступны [веса](results/study/logistic.npz) и [оценки всех 598 случаев](results/study/logistic.csv).
 
 Важное ограничение выявил [контроль по геометрии](results/study/controls.json). Только по ширине, высоте и их отношению получена ROC-AUC 0,905 на валидации. Необходима независимая проверка на другой аппаратуре и в других учреждениях.
 
@@ -31,6 +37,8 @@
 Победитель на валидации дал 69 дополнительных ложных тревог и устранил 8 пропусков. [Разность F₂](results/study/versions.json) составила −0,0161 с интервалом от −0,0308 до −0,0020. Эти результаты не обосновывают замену прежней модели в клиническом процессе. Тест использовался и в предыдущей работе. Порог по нему не корректировался.
 
 ![Проверка открытого учебного снимка в браузере](docs/figures/service.png)
+
+В одной сессии проверены [отказ на фотографии котёнка](docs/figures/gate.png) и [выгрузка учебного протокола](docs/figures/export.png). Автор фотографии — Dcoetzee, [Wikimedia Commons, общественное достояние](https://commons.wikimedia.org/wiki/File:Tabby_kitten_sitting.jpg).
 
 ## Запуск локально
 
@@ -116,6 +124,7 @@ for feature in pca b2 v2 pad; do
 done
 runpy study_results "$ROOT" "$OUT" --experiment "$EXP" --lock-only
 runpy study_results "$ROOT" "$OUT" --experiment "$EXP"
+runpy paired_logistic "$ROOT" "$OUT" "$OUT" --experiment "$EXP"
 runpy group_sensitivity "$ROOT" "$OUT" --experiment "$EXP"
 runpy tabpack_pilot "$ROOT" "$OUT" --experiment "$EXP"
 runpy study_figures "$ROOT" "$OUT" "$OUT/figures"

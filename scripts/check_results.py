@@ -54,6 +54,24 @@ def main():
         m = score(np.array([float(v[k]) for v in rows]), r["threshold"])
         for name, value in m.items():
             assert abs(value - r["test"][name]) < 1e-6, (k, name)
+    control = json.loads((d / "logistic.json").read_text())
+    with (d / "logistic.csv").open(encoding="utf-8") as file:
+        logistic = list(csv.DictReader(file))
+    assert control["params"]["manifest"] == study["manifest"]
+    assert all(
+        all(r[col] == c[col] for col in ("test_index", "label", "group_index"))
+        for r, c in zip(rows, logistic, strict=True)
+    )
+    with np.load(d / "logistic.npz") as weights:
+        assert weights["coef"].shape == (1, 169) and weights["inner_coef"].shape == (1, 166)
+        assert weights["threshold"].item() == control["threshold"]
+    baseline = score(np.array([float(r["score"]) for r in logistic]), control["threshold"])
+    for metric, reported in control["test"].items():
+        assert abs(baseline[metric] - reported) < 1e-10
+    for kind, comparison in control["contrasts"].items():
+        for metric in ("auc", "f2"):
+            neural = study["families"][f"pca-{kind}-Adam-0.001-0.2"]["test"][metric]
+            assert abs(neural - baseline[metric] - comparison[metric]["delta"]) < 1e-9
     v = json.loads((d / "versions.json").read_text())
     old = score(np.array([float(r["legacy_score"]) for r in legacy]), v["old_threshold"])
     for name in ("auc", "f2"):
@@ -71,7 +89,7 @@ def main():
     margin = min(abs(float(r[winner]) - v["new_threshold"]) for r in rows)
     assert replay["max_abs_error"] < margin
     print(
-        "Verified 54 runs, 598 cases, 406 groups, paired estimates and service decisions.", winner
+        "Verified 54 runs, logistic control, 598 cases, 406 groups and service decisions.", winner
     )
 
 

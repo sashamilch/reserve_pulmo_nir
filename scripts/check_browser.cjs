@@ -55,12 +55,18 @@ const out = path.resolve(output); fs.mkdirSync(out, {recursive:true});
   await page.getByRole("button",{name:"Сохранить протокол и снимок"}).click();
   await page.getByText("Протокол сохранён в локальном архиве.",{exact:false}).waitFor();
   await page.getByRole("button",{name:/Скачать отчёт/}).scrollIntoViewIfNeeded(); await shot("review");
+  const top = await page.getByText("Протокол врача",{exact:true}).first().boundingBox();
+  const bottom = await page.getByRole("button",{name:/Скачать отчёт/}).boundingBox();
+  await page.screenshot({path:path.join(out,"export.png"),animations:"disabled",
+    clip:{x:115,y:Math.max(0,top.y-10),width:1020,height:bottom.y+bottom.height-top.y+20}});
   const download=page.waitForEvent("download");
   await page.getByRole("button",{name:/Скачать отчёт/}).click();
   await (await download).saveAs(path.join(out,"browser-case.zip"));
   await select(path.basename(negative)); await assess("Не удалось подтвердить тип снимка");
   assert.equal(await page.getByText("Класс модели:",{exact:false}).count(),0);
   await page.getByText("Не удалось подтвердить тип снимка",{exact:false}).scrollIntoViewIfNeeded(); await shot("rejected");
+  await page.locator('[data-testid="stHorizontalBlock"]').filter({hasText:"Просмотр снимка"}).last()
+    .screenshot({path:path.join(out,"gate.png"),animations:"disabled",timeout:10000});
   await select("broken"); await page.getByText("Не удалось прочитать файл",{exact:false}).waitFor();
   assert.equal(await page.getByRole("button",{name:"Сохранить протокол и снимок"}).count(),0);
   await shot("invalid-file");
