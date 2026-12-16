@@ -30,13 +30,15 @@ const out = path.resolve(output); fs.mkdirSync(out, {recursive:true});
   await page.locator('[data-testid="stHorizontalBlock"]').filter({hasText:"Просмотр снимка"}).last()
     .screenshot({path:path.join(out,"prediction.png"),animations:"disabled", timeout:10000});
   await page.getByText("Просмотр снимка",{exact:true}).scrollIntoViewIfNeeded(); await shot("case-result");
-  const cam=page.getByRole("button",{name:"Показать карту вклада"});
   const legacy=await page.getByText(/Модель tf_efficientnet_b2/).count()>0;
-  assert.equal(await cam.count(),legacy?1:0);
-  if(legacy){
-    await cam.click();
-    await page.getByText("Карта CAM для класса",{exact:false}).waitFor(); await shot("cam");
-  }
+  const cam=page.getByRole("button",{name:legacy?"Показать Grad-CAM":"Сравнить с CNN и показать Grad-CAM"});
+  await cam.click();
+  const method="Grad-CAM";
+  await page.getByText(/Grad-CAM · EfficientNet-B2 · (NORMAL|PNEUMONIA)/).waitFor();
+  assert.equal(await page.getByText(/^(PNEUMONIA|NORMAL)$/).first().innerText(),firstLabel);
+  const pair=page.locator('[data-testid="stHorizontalBlock"]').filter({hasText:"Исходная рентгенограмма"}).last();
+  await pair.locator("img").nth(1).waitFor();
+  await pair.screenshot({path:path.join(out,"cam.png"),animations:"disabled",timeout:15000});
   await page.getByRole("button",{name:"Заполнить демонстрационную анкету"}).click();
   await page.getByText("Оценка Рандомная",{exact:true}).waitFor();
   await page.getByText(/Пол: Женский.*Возраст, лет: 5/).first().waitFor();
@@ -48,6 +50,10 @@ const out = path.resolve(output); fs.mkdirSync(out, {recursive:true});
   await page.locator("button:enabled").filter({hasText:"Сохранить протокол и снимок"}).waitFor();
   await select("case_07"); await assess("Класс модели:");
   const secondLabel=await page.getByText(/^(PNEUMONIA|NORMAL)$/).first().innerText();
+  await page.getByText("Исходная рентгенограмма",{exact:true}).waitFor({state:"hidden"});
+  await cam.click();
+  await page.getByText(/Grad-CAM · EfficientNet-B2 · (NORMAL|PNEUMONIA)/).waitFor();
+  assert.equal(await page.getByText(/^(PNEUMONIA|NORMAL)$/).first().innerText(),secondLabel);
   await page.getByText("Оценка модели",{exact:true}).scrollIntoViewIfNeeded(); await shot("case-second");
   await select("case_02");
   await page.waitForFunction(value=>[...document.querySelectorAll("textarea")].some(t=>t.value===value),comment,{timeout:15000});
@@ -71,7 +77,7 @@ const out = path.resolve(output); fs.mkdirSync(out, {recursive:true});
   assert.equal(await page.getByRole("button",{name:"Сохранить протокол и снимок"}).count(),0);
   await shot("invalid-file");
   fs.writeFileSync(path.join(out,"ui.json"),JSON.stringify({cases:4,restored_comment:true,
-    firstLabel,secondLabel,legacy,disagreement_review:true, foreign_rejected:true, corrupted_rejected:true,
+    firstLabel,secondLabel,legacy,method,disagreement_review:true, foreign_rejected:true, corrupted_rejected:true,
     downloaded:true},null,2));
  } catch(error) {await shot("browser-debug");console.error((await page.locator("body").innerText()).slice(-1800));throw error}
  finally {await browser.close()}

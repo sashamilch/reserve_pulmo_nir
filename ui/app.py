@@ -169,14 +169,19 @@ with right:
             f"Модель {result['architecture']}. Оценка не калибрована для клинического применения."
         )
         if result["architecture"] == "b2-TabM-Muon-0.01-0.2-42":
-            st.caption("На внутреннем тесте модель дала 148 ложных тревог на 221 контрольном снимке.")
+            st.caption(
+                "На внутреннем тесте модель дала 148 ложных тревог на 221 контрольном снимке."
+            )
 if not result or not confirmed:
     st.stop()
 with right:
-    if result["architecture"] == "tf_efficientnet_b2.in1k" and st.button("Показать карту вклада"):
+    legacy = result["architecture"] == "tf_efficientnet_b2.in1k"
+    if not legacy:
+        st.caption("Карта доступна отдельно для исходной CNN. Она не объясняет ответ TabM.")
+    if st.button("Показать Grad-CAM" if legacy else "Сравнить с CNN и показать Grad-CAM"):
         try:
             response = requests.post(
-                API + "/explain",
+                API + "/explain/cnn",
                 json={
                     "image_base64": base64.b64encode(raw).decode(),
                     "confirmed_pediatric_frontal": confirmed,
@@ -185,21 +190,37 @@ with right:
             )
             response.raise_for_status()
             explained = response.json()
-            if (
+            if explained["architecture"] != "tf_efficientnet_b2.in1k":
+                raise ValueError("Разные модели")
+            if legacy and (
                 explained["label"] != result["label"]
+                or explained["architecture"] != result["architecture"]
+                or explained["threshold"] != result["threshold"]
                 or abs(explained["score"] - result["score"]) > 1e-5
             ):
                 raise ValueError("Разные ответы модели")
             case["cam"] = explained
         except (requests.RequestException, ValueError, KeyError):
             st.warning("Карта недоступна. Повторите проверку снимка.")
-    if case.get("cam"):
-        cam = case["cam"]
-        st.image(base64.b64decode(cam["overlay_png"]), width=330)
-        st.caption(
-            f"Карта CAM для класса {cam['label']}. Оранжевый цвет показывает положительный вклад "
-            f"в выбранный класс. Сетка {cam['grid'][0]} × {cam['grid'][1]}. Границы очага врач оценивает отдельно."
-        )
+if case.get("cam"):
+    cam = case["cam"]
+    st.divider()
+    st.subheader("Отдельный прогноз CNN" if not legacy else "Прогноз CNN")
+    original, mapped = st.columns(2, gap="large")
+    with original:
+        st.markdown("#### Исходная рентгенограмма")
+        st.image(raw, width="stretch")
+    with mapped:
+        st.markdown(f"#### Grad-CAM · EfficientNet-B2 · {cam['label']}")
+        st.image(base64.b64decode(cam["overlay_png"]), width="stretch")
+    st.write(f"**CNN** · Оценка PNEUMONIA {cam['score']:.4f} · Порог CNN {cam['threshold']:.6f}")
+    if not legacy:
+        st.caption("Карта относится только к CNN. В протоколе сохраняется исходный ответ TabM.")
+    st.caption(
+        f"Оранжевым выделены области, поддерживающие ответ модели. "
+        f"Исходная сетка {cam['grid'][0]} × {cam['grid'][1]}. "
+        "Карта не определяет границы поражения и не подтверждает диагноз."
+    )
 st.divider()
 st.subheader("Протокол врача")
 st.caption(

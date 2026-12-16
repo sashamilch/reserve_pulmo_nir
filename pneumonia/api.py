@@ -48,6 +48,7 @@ class Health(BaseModel):
 
 
 class Explanation(Prediction):
+    method: Literal["Grad-CAM"]
     overlay_png: str
     grid: list[int]
 
@@ -155,6 +156,10 @@ def classify(image, state):
             threshold=predictor.threshold,
             architecture=predictor.name,
         ), None
+    return classify_cnn(image, state)
+
+
+def classify_cnn(image, state):
     with torch.inference_mode():
         inputs = prepare_image(image, state.transform).unsqueeze(0)
         score = torch.sigmoid(state.model(inputs)).item()
@@ -171,12 +176,23 @@ def explain_prediction(payload: ImageRequest, request: Request):
     state = request.app.state
     image = accepted_image(payload, state)
     if getattr(state, "study", None) is not None:
-        raise HTTPException(409, "Для этой модели карта CAM не рассчитывается.")
-    pred, inputs = classify(image, state)
+        raise HTTPException(409, "Для TabM пространственная карта не выводится.")
+    return cnn_map(image, state)
+
+
+@app.post("/explain/cnn", response_model=Explanation)
+def explain_cnn(payload: ImageRequest, request: Request):
+    """Run the standalone CNN on a gated image, independently of the study classifier."""
+    state = request.app.state
+    return cnn_map(accepted_image(payload, state), state)
+
+
+def cnn_map(image, state):
+    if state.artifact["architecture"] != "tf_efficientnet_b2.in1k":
+        raise HTTPException(409, "Карта доступна только для исследованной EfficientNetB2.")
+    pred, inputs = classify_cnn(image, state)
     try:
-        if state.artifact["architecture"] != "tf_efficientnet_b2.in1k":
-            raise HTTPException(409, "Карта доступна только для исследованной EfficientNetB2.")
-        png, grid = explain(state.model, inputs, image, pred.label == "PNEUMONIA")
+        png, grid = explain(state.model, inputs, image, pred.label == "PNEUMONIA", pred.score)
     except RuntimeError as error:
         raise HTTPException(503, "Расчёт карты временно недоступен.") from error
-    return Explanation(**pred.model_dump(), overlay_png=png, grid=grid)
+    return Explanation(**pred.model_dump(), method="Grad-CAM", overlay_png=png, grid=grid)

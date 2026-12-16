@@ -1,11 +1,13 @@
 """Run against the complete deployed app with PULMO_TEST_ROOT set."""
 
 import base64
+import io
 import os
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from pneumonia.api import app
 
@@ -54,7 +56,31 @@ def test_study_explanation_and_negative(demo):
             "confirmed_pediatric_frontal": True,
         }
 
-    if c.get("/health").json()["architecture"] != "tf_efficientnet_b2.in1k":
-        assert c.post("/explain", json=body(root / "data/manual/case_01.jpeg")).status_code == 409
-    for route in ["/predict", "/explain"]:
+    for name in ("case_02.jpeg", "case_07.jpeg"):
+        payload = body(root / "data/manual" / name)
+        prediction = c.post("/predict", json=payload).json()
+        legacy = prediction["architecture"] == "tf_efficientnet_b2.in1k"
+        assert c.post("/explain", json=payload).status_code == (200 if legacy else 409)
+        response = c.post("/explain/cnn", json=payload)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["architecture"] == "tf_efficientnet_b2.in1k" and data["method"] == "Grad-CAM"
+        assert (data["score"] >= data["threshold"]) == (data["label"] == "PNEUMONIA")
+        if legacy:
+            assert all(data[k] == value for k, value in prediction.items())
+        else:
+            assert prediction["architecture"] != data["architecture"]
+        image = Image.open(io.BytesIO(base64.b64decode(data["overlay_png"])))
+        assert image.format == "PNG" and max(image.size) <= 640
+        assert min(data["grid"]) > 1
+        if name == "case_02.jpeg":
+            assert image.getchannel("R").tobytes() != image.getchannel("B").tobytes()
+        assert c.post("/predict", json=payload).json() == prediction
+        assert (
+            c.post(
+                "/explain/cnn", json={**payload, "confirmed_pediatric_frontal": False}
+            ).status_code
+            == 422
+        )
+    for route in ["/predict", "/explain", "/explain/cnn"]:
         assert c.post(route, json=body(root / "gate/photos/2.png")).status_code == 422
