@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $distribution = 'Ubuntu-24.04'
 if (!(Test-Path -LiteralPath 'models/SHA256SUMS')) {
-    throw 'Missing models/SHA256SUMS. Download both weights and SHA256SUMS as described in README.md.'
+    throw 'Missing models/SHA256SUMS. Download the weights and SHA256SUMS as described in README.md.'
 }
 wsl.exe -d $distribution -- bash -c 'cd models && sha256sum -c SHA256SUMS'
 if ($LASTEXITCODE) {throw 'Model verification failed.'}

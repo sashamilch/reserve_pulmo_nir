@@ -1,0 +1,28 @@
+{
+  "config": {
+    "n_models": 8,
+    "d_block": 128,
+    "numerical_embeddings": "none",
+    "max_epochs": 15,
+    "batch_size": 128,
+    "random_state": 42,
+    "device": "cpu",
+    "show_progress_bar": false
+  },
+  "threshold": 0.5118014812469482,
+  "seconds": 799.6453520000214,
+  "val": {
+    "auc": 0.9900799477891989,
+    "precision": 0.964963503649635,
+    "recall": 0.9706314243759178,
+    "specificity": 0.9111111111111111,
+    "f2": 0.969492519800528,
+    "tp": 661,
+    "fp": 24,
+    "fn": 20,
+    "tn": 246
+  },
+  "fit": 3041,
+  "tune": 761,
+  "features": 166
+}

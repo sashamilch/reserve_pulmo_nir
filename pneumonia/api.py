@@ -80,6 +80,17 @@ async def lifespan(app):
         torch.set_num_threads(int(os.getenv("TORCH_NUM_THREADS", "2")))
         app.state.model, app.state.transform, app.state.artifact = load_artifact(model_path)
         app.state.input_gate = load_gate(model_path)
+        study_path = model_path.with_name("study_head.pt")
+        app.state.study = None
+        if study_path.exists():
+            from pneumonia.deployment import StudyPredictor
+
+            app.state.study = StudyPredictor(
+                study_path,
+                app.state.model.encoder,
+                app.state.transform,
+                app.state.input_gate["encoder_sha256"],
+            )
     except Exception:
         log.exception("Ошибка загрузки модели")
         raise
@@ -87,7 +98,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Классификация детских рентгенограмм", version="1.1", lifespan=lifespan)
+app = FastAPI(title="Классификация детских рентгенограмм", version="2.0", lifespan=lifespan)
 
 
 @app.middleware("http")
@@ -99,7 +110,11 @@ async def log_request(request: Request, call_next):
 
 @app.get("/health", response_model=Health)
 def health(request: Request):
-    return Health(status="ok", architecture=request.app.state.artifact["architecture"])
+    state = request.app.state
+    return Health(
+        status="ok",
+        architecture=state.study.name if state.study else state.artifact["architecture"],
+    )
 
 
 @app.post("/predict", response_model=Prediction)
@@ -131,6 +146,15 @@ def accepted_image(payload, state):
 
 
 def classify(image, state):
+    if getattr(state, "study", None) is not None:
+        predictor = state.study
+        score = predictor.score(image)
+        return Prediction(
+            label="PNEUMONIA" if score >= predictor.threshold else "NORMAL",
+            score=score,
+            threshold=predictor.threshold,
+            architecture=predictor.name,
+        ), None
     with torch.inference_mode():
         inputs = prepare_image(image, state.transform).unsqueeze(0)
         score = torch.sigmoid(state.model(inputs)).item()
@@ -146,6 +170,8 @@ def classify(image, state):
 def explain_prediction(payload: ImageRequest, request: Request):
     state = request.app.state
     image = accepted_image(payload, state)
+    if getattr(state, "study", None) is not None:
+        raise HTTPException(409, "Для этой модели карта CAM не рассчитывается.")
     pred, inputs = classify(image, state)
     try:
         if state.artifact["architecture"] != "tf_efficientnet_b2.in1k":

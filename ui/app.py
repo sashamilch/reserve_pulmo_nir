@@ -128,7 +128,7 @@ def persist(file_id, field):
 with right:
     st.markdown("#### Оценка модели")
     confirmed = st.checkbox(
-        "Подтверждаю детский возраст и фронтальную проекцию по данным исследования",
+        "Подтверждаю детский возраст и фронтальную проекцию",
         value=case.get("confirmed", False),
         key=active + "_confirmed",
         on_change=persist,
@@ -163,13 +163,17 @@ with right:
         st.warning(case["error"])
     result = case.get("result")
     if result and confirmed:
-        st.metric("Оценка класса PNEUMONIA", f"{result['score']:.1%}")
-        st.write(f"Класс модели: **{result['label']}** · Порог: {result['threshold']:.3f}")
-        st.caption("Выход сигмоиды. Индивидуальная вероятность болезни клинически не калибрована.")
+        st.metric("Оценка класса PNEUMONIA", f"{result['score']:.4f}")
+        st.write(f"Класс модели: **{result['label']}** · Порог: {result['threshold']:.6f}")
+        st.caption(
+            f"Модель {result['architecture']}. Оценка не калибрована для клинического применения."
+        )
+        if result["architecture"] == "b2-TabM-Muon-0.01-0.2-42":
+            st.caption("На внутреннем тесте модель дала 148 ложных тревог на 221 контрольном снимке.")
 if not result or not confirmed:
     st.stop()
 with right:
-    if st.button("Показать карту вклада"):
+    if result["architecture"] == "tf_efficientnet_b2.in1k" and st.button("Показать карту вклада"):
         try:
             response = requests.post(
                 API + "/explain",

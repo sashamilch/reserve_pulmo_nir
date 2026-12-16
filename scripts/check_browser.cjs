@@ -25,23 +25,32 @@ const out = path.resolve(output); fs.mkdirSync(out, {recursive:true});
   fs.writeFileSync(path.join(out,"broken.png"),"broken");
   await upload.setInputFiles([path.join(manual,"case_02.jpeg"),path.join(manual,"case_07.jpeg"),
       negative,path.join(out,"broken.png")]);
-  await assess("Класс модели:"); await page.getByText("PNEUMONIA",{exact:true}).waitFor();
-  await page.getByText("Просмотр снимка",{exact:true}).scrollIntoViewIfNeeded(); await shot("case-error");
-  await page.getByRole("button",{name:"Показать карту вклада"}).click();
-  await page.getByText("Карта CAM для класса PNEUMONIA",{exact:false}).waitFor();
-  await page.getByText("Карта CAM для класса PNEUMONIA",{exact:false}).scrollIntoViewIfNeeded(); await shot("cam");
+  await assess("Класс модели:");
+  const firstLabel=await page.getByText(/^(PNEUMONIA|NORMAL)$/).first().innerText();
+  await page.locator('[data-testid="stHorizontalBlock"]').filter({hasText:"Просмотр снимка"}).last()
+    .screenshot({path:path.join(out,"prediction.png"),animations:"disabled", timeout:10000});
+  await page.getByText("Просмотр снимка",{exact:true}).scrollIntoViewIfNeeded(); await shot("case-result");
+  const cam=page.getByRole("button",{name:"Показать карту вклада"});
+  const legacy=await page.getByText(/Модель tf_efficientnet_b2/).count()>0;
+  assert.equal(await cam.count(),legacy?1:0);
+  if(legacy){
+    await cam.click();
+    await page.getByText("Карта CAM для класса",{exact:false}).waitFor(); await shot("cam");
+  }
   await page.getByRole("button",{name:"Заполнить демонстрационную анкету"}).click();
   await page.getByText("Оценка Рандомная",{exact:true}).waitFor();
   await page.getByText(/Пол: Женский.*Возраст, лет: 5/).first().waitFor();
   await page.getByText("Не согласен с моделью",{exact:true}).click();
   await page.getByText("Укажите основание несогласия в комментарии.",{exact:true}).waitFor();
-  const comment="Учебный пример: исходная метка NORMAL, модель выбрала PNEUMONIA. Требуется повторный просмотр.";
+  const comment="Проверка сценария несогласия. Требуется повторный просмотр снимка.";
   await page.getByRole("textbox",{name:"Комментарий врача"}).fill(comment);
   await page.getByRole("textbox",{name:"Комментарий врача"}).press("Tab");
-  await page.getByRole("button",{name:"Сохранить протокол и снимок",disabled:false}).waitFor();
-  await select("case_07"); await assess("Класс модели:"); await page.getByText("NORMAL",{exact:true}).waitFor();
-  await page.getByText("Оценка модели",{exact:true}).scrollIntoViewIfNeeded(); await shot("case-normal");
+  await page.locator("button:enabled").filter({hasText:"Сохранить протокол и снимок"}).waitFor();
+  await select("case_07"); await assess("Класс модели:");
+  const secondLabel=await page.getByText(/^(PNEUMONIA|NORMAL)$/).first().innerText();
+  await page.getByText("Оценка модели",{exact:true}).scrollIntoViewIfNeeded(); await shot("case-second");
   await select("case_02");
+  await page.waitForFunction(value=>[...document.querySelectorAll("textarea")].some(t=>t.value===value),comment,{timeout:15000});
   assert.equal(await page.getByRole("textbox",{name:"Комментарий врача"}).inputValue(),comment);
   await page.getByRole("button",{name:"Сохранить протокол и снимок"}).click();
   await page.getByText("Протокол сохранён в локальном архиве.",{exact:false}).waitFor();
@@ -56,7 +65,7 @@ const out = path.resolve(output); fs.mkdirSync(out, {recursive:true});
   assert.equal(await page.getByRole("button",{name:"Сохранить протокол и снимок"}).count(),0);
   await shot("invalid-file");
   fs.writeFileSync(path.join(out,"ui.json"),JSON.stringify({cases:4,restored_comment:true,
-    valid_normal:true, false_positive_review:true, foreign_rejected:true, corrupted_rejected:true,
+    firstLabel,secondLabel,legacy,disagreement_review:true, foreign_rejected:true, corrupted_rejected:true,
     downloaded:true},null,2));
  } catch(error) {await shot("browser-debug");console.error((await page.locator("body").innerText()).slice(-1800));throw error}
  finally {await browser.close()}

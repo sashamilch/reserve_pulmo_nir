@@ -1,0 +1,11 @@
+{
+  "cases": 4,
+  "restored_comment": true,
+  "firstLabel": "PNEUMONIA",
+  "secondLabel": "NORMAL",
+  "legacy": false,
+  "disagreement_review": true,
+  "foreign_rejected": true,
+  "corrupted_rejected": true,
+  "downloaded": true
+}
