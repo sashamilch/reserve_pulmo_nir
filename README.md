@@ -2,7 +2,7 @@
 
 Исследование бинарной классификации детских рентгенограмм грудной клетки и локальная демонстрация на FastAPI и Streamlit. Сервис предназначен для учебных данных. Клиническая пригодность не установлена. Не загружайте персональные данные или снимки пациентов из медицинских систем.
 
-[Отчёт в PDF](docs/report.pdf) · [Модели и эксперименты](https://github.com/thepaypal/pediatric-pneumonia-ml/releases/tag/v2.0.0) · [Блокнот Colab](notebooks/colab_reproduction.ipynb) · [Все метрики](results/study/study.json) · [Версия 1.1](https://github.com/thepaypal/pediatric-pneumonia-ml/tree/v1.1.0)
+[Отчёт в PDF](docs/report.pdf) · [Модели и эксперименты](https://github.com/sashamilch/reserve_pulmo_nir/releases/tag/v2.0.0) · [Блокнот Colab](notebooks/colab_reproduction.ipynb) · [Все метрики](results/study/study.json) · [Версия 1.1](https://github.com/sashamilch/reserve_pulmo_nir/tree/v1.1.0)
 
 ## Идея и проверка
 
@@ -46,7 +46,7 @@
 
 ```bash
 mkdir -p models
-BASE=https://github.com/thepaypal/pediatric-pneumonia-ml/releases/download/v2.0.0
+BASE=https://github.com/sashamilch/reserve_pulmo_nir/releases/download/v2.0.0
 for f in model.pt input_gate.pt study_head.pt SHA256SUMS; do
   curl -fL --retry 3 "$BASE/$f" -o "models/$f" || exit 1
 done
@@ -73,7 +73,7 @@ curl -fsS http://127.0.0.1:8000/health
 
 ## Воспроизведение исследования
 
-[Прогнозы всех 54 запусков](results/study/scores.csv) содержат индексы снимка и группы, метку и оценки. [Истории эпох](results/study/epochs.json) позволяют восстановить кривые. В [архиве экспериментов](https://github.com/thepaypal/pediatric-pneumonia-ml/releases/download/v2.0.0/experiments.zip) лежат веса, преобразования, результаты внутреннего обучения, повторного обучения и пилотов. Исходные медицинские архивы и персональные данные не входят в комплект. Скрипт `python -m scripts.check_results` проверяет опубликованные метрики без доступа к архиву снимков. Загружайте сериализованные модели, особенно joblib, только из доверенного источника.
+[Прогнозы всех 54 запусков](results/study/scores.csv) содержат индексы снимка и группы, метку и оценки. [Истории эпох](results/study/epochs.json) позволяют восстановить кривые. В [архиве экспериментов](https://github.com/sashamilch/reserve_pulmo_nir/releases/download/v2.0.0/experiments.zip) лежат веса, преобразования, результаты внутреннего обучения, повторного обучения и пилотов. Исходные медицинские архивы и персональные данные не входят в комплект. Скрипт `python -m scripts.check_results` проверяет опубликованные метрики без доступа к архиву снимков. Загружайте сериализованные модели, особенно joblib, только из доверенного источника.
 
 ### Данные и журнал
 
